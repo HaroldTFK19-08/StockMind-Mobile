@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../theme/colors";
 
 const VARIANTS = {
-    primary: { box: "bg-sena", text: "text-white", icon: COLORS.white },
+    primary: { box: "bg-sena-dark", text: "text-white", icon: COLORS.white },
     outline: { box: "border-2 border-sena bg-white", text: "text-sena", icon: COLORS.primary },
     soft: { box: "bg-sena-soft", text: "text-sena-dark", icon: COLORS.primaryDark },
     danger: { box: "bg-red-50", text: "text-red-600", icon: COLORS.danger },

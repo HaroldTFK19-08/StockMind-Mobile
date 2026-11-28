@@ -20,7 +20,7 @@ export default function PortalHeader({ showBack = false }) {
 
   return (
     <>
-      <View className="flex-row items-center justify-between h-16 px-5 bg-sena">
+      <View className="flex-row items-center justify-between h-16 px-5 bg-[#176B49]">
         <View className="flex-row items-center">
           {showBack ? (
             <IconButton

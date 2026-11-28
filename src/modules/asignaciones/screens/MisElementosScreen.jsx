@@ -26,16 +26,35 @@ export default function MisElementosScreen() {
             header={<PortalHeader />}
             title="Mis elementos"
             subtitle="Elementos que tienes a tu cargo"
-            search={{ value: lista.query, onChangeText: lista.setQuery, placeholder: "Buscar mis elementos" }}
-            filters={{ options: lista.filterOptions, value: lista.filter, onChange: lista.setFilter }}
+            search={{
+                value: lista.query,
+                onChangeText: lista.setQuery,
+                placeholder: "Buscar mis elementos"
+            }}
+            filters={{
+                options: lista.filterOptions,
+                value: lista.filter,
+                onChange: lista.setFilter
+            }}
         >
             <ResourceList
                 resource={resource}
                 items={lista.items}
                 filtered={Boolean(lista.query || lista.filter)}
-                empty={{ icon: "cube-outline", title: "No tienes elementos asignados", message: "Cuando el cuentadante te asigne uno aparecerá aquí." }}
-                renderItem={({ item }) => <AsignacionCard variant="aprendiz" asignacion={item} onPress={() => setDetalle(item)} />}
+                empty={{
+                    icon: "cube-outline",
+                    title: "Aún no tienes elementos asignados",
+                    message: "Cuando el cuentadante te asigne uno, aparecerá aquí."
+                }}
+                renderItem={({ item }) => (
+                    <AsignacionCard
+                        variant="aprendiz"
+                        asignacion={item}
+                        onPress={() => setDetalle(item)}
+                    />
+                )}
             />
+
             <AsignacionDetail
                 asignacion={detalle}
                 onClose={() => setDetalle(null)}
@@ -53,7 +72,12 @@ export default function MisElementosScreen() {
                     ) : null
                 }
             />
-            <ReporteForm visible={Boolean(reportar)} asignacion={reportar} onClose={() => setReportar(null)} />
+
+            <ReporteForm
+                visible={Boolean(reportar)}
+                asignacion={reportar}
+                onClose={() => setReportar(null)}
+            />
         </ListPage>
     );
 }

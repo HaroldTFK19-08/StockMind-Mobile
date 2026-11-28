@@ -6,6 +6,7 @@ import { COLORS } from "../theme/colors";
 /** Hoja modal que sube desde abajo. Se usa para formularios y detalles. */
 export default function BottomSheet({ visible, onClose, title, subtitle, icon, children, footer }) {
     const insets = useSafeAreaInsets();
+    if (!visible) return null;
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
             <KeyboardAvoidingView

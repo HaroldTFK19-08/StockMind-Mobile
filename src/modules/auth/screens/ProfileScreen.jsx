@@ -2,16 +2,34 @@ import { useState } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { useFormik } from "formik";
-import { Screen, Avatar, Badge, Card, InfoField, Button, BottomSheet, TextField, useToast } from "@/shared/ui";
+import { Screen, Button, BottomSheet, TextField, useToast } from "@/shared/ui";
 import { useMutation } from "@/shared/hooks";
 import { COLORS } from "@/shared/theme";
 import { useAuthAnimation } from "../hooks/useAuthAnimation";
-import PortalHeader from "@/navigation/PortalHeader";
 import { useAuth } from "../AuthProvider";
-import RoleSwitcher from "../components/RoleSwitcher";
-import { etiquetasRoles, rolesAprobados } from "../roles";
+import ConfirmarCerrarSesion from "../components/ConfirmarCerrarSesion";
+import { portalDeUsuario } from "@/navigation/portals";
+import PortalHeader from "@/navigation/PortalHeader";
 import { perfilSchema } from "../validations/auth.schemas";
+import { initials } from "@/shared/utils/text";
+
+const VERDE_SENA = "#39A900";
+const VERDE_SENA_LIGHT = "#55C52A";
+const VERDE_SENA_DARK = "#2E8500";
+const VERDE_OSCURO = "#0B3D18";
+const VERDE_CLARO = "#EAF6E3";
+const VERDE_SUAVE = "#D9EFCB";
+const ROJO = "#DC2626";
+
+const sombraSuave = {
+    shadowColor: "#172117",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 4,
+};
 
 const valoresPerfil = (user) => ({
     nombre: user?.nombre ?? "",
@@ -19,31 +37,65 @@ const valoresPerfil = (user) => ({
     telefono: user?.telefono ?? "",
 });
 
-function Opcion({ icon, label, description, onPress }) {
+function OndaPerfil() {
     return (
-        <Pressable onPress={onPress} className="flex-row items-center py-3.5 active:opacity-70">
-            <View className="w-10 h-10 rounded-2xl bg-sena-soft items-center justify-center">
-                <Ionicons name={icon} size={19} color={COLORS.primary} />
-            </View>
-            <View className="flex-1 ml-3">
-                <Text className="text-[15px] font-semibold text-gray-800">{label}</Text>
-                {description ? <Text className="text-xs text-gray-500 mt-0.5">{description}</Text> : null}
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={COLORS.gray400} />
-        </Pressable>
+        <View className="h-[120px]" style={{ overflow: "hidden" }}>
+            <Svg viewBox="0 0 400 120" preserveAspectRatio="none" style={{ width: "100%", height: 120 }}>
+                <Defs>
+                    <LinearGradient id="ondaPrincipal" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <Stop offset="0" stopColor={VERDE_SENA_LIGHT} />
+                        <Stop offset="0.55" stopColor={VERDE_SENA} />
+                        <Stop offset="1" stopColor={VERDE_SENA_DARK} />
+                    </LinearGradient>
+                    <LinearGradient id="ondaSuave" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <Stop offset="0" stopColor={VERDE_CLARO} />
+                        <Stop offset="1" stopColor={VERDE_SUAVE} />
+                    </LinearGradient>
+                </Defs>
+                <Path d="M0,0 H400 V54 C330,54 292,86 220,84 C148,82 104,120 0,120 Z" fill="url(#ondaSuave)" />
+                <Path d="M0,0 H400 V38 C326,38 284,70 212,68 C140,66 96,104 0,104 Z" fill="url(#ondaPrincipal)" />
+                <Path d="M0,0 H400 V20 C330,20 292,46 220,46 C150,46 108,72 0,72 Z" fill="#FFFFFF" fillOpacity={0.12} />
+            </Svg>
+        </View>
+    );
+}
+
+function FilaCuenta({ icon, title, subtitle, onPress, last = false }) {
+    return (
+        <>
+            <Pressable
+                onPress={onPress}
+                accessibilityRole={onPress ? "button" : undefined}
+                className="flex-row items-center py-3.5 active:opacity-70"
+            >
+                <View className="w-10 h-10 rounded-2xl bg-sena-soft items-center justify-center">
+                    <Ionicons name={icon} size={19} color={VERDE_SENA} />
+                </View>
+                <View className="flex-1 ml-3">
+                    <Text className="text-[15px] font-semibold text-gray-800">{title}</Text>
+                    <Text className="text-xs text-gray-500 mt-0.5">{subtitle}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.gray400} />
+            </Pressable>
+            {last ? null : <View className="h-px bg-gray-100" />}
+        </>
     );
 }
 
 export default function ProfileScreen() {
     const router = useRouter();
-    const { user, logout, updateProfile } = useAuth();
+    const { user, updateProfile } = useAuth();
     const toast = useToast();
     const [confirmar, setConfirmar] = useState(false);
-    const [saliendo, setSaliendo] = useState(false);
     const [editando, setEditando] = useState(false);
-    const [cambiarRol, setCambiarRol] = useState(false);
     const animationStyle = useAuthAnimation();
     const guardarPerfil = useMutation(updateProfile);
+    const portal = portalDeUsuario(user);
+
+    const nombre = user?.nombre ?? "Aprendiz Demo";
+    const correo = user?.correo ?? "aprendiz@stockmind.test";
+    const rol = user?.rolLabel ?? "Aprendiz";
+
     const formik = useFormik({
         initialValues: valoresPerfil(user),
         enableReinitialize: true,
@@ -64,92 +116,146 @@ export default function ProfileScreen() {
             }
         },
     });
+
     const abrirEditor = () => {
         formik.resetForm({ values: valoresPerfil(user) });
         setEditando(true);
     };
+
     const cerrarEditor = () => {
         if (guardarPerfil.loading) return;
         formik.resetForm({ values: valoresPerfil(user) });
         setEditando(false);
     };
-    const salir = async () => {
-        setSaliendo(true);
-        await logout();
+
+    const irNotificaciones = () => {
+        if (portal?.notifications) router.push(portal.notifications);
     };
+
     return (
-        <Screen animationStyle={animationStyle}>
+        <Screen animationStyle={animationStyle} className="bg-[#F5F5F5]">
             <PortalHeader showBack />
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-                <View className="bg-sena rounded-b-[32px] items-center pt-4 pb-14">
-                    <View className="p-1.5 rounded-full bg-white/20">
-                        <Avatar name={user?.nombre} size={92} variant="light" />
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+                <OndaPerfil />
+
+                <View className="mx-5 rounded-[28px] bg-white p-5" style={sombraSuave}>
+                    <View className="flex-row items-center">
+                        <View
+                            style={{
+                                width: 72,
+                                height: 72,
+                                borderRadius: 36,
+                                backgroundColor: VERDE_CLARO,
+                                borderWidth: 2,
+                                borderStyle: "dashed",
+                                borderColor: VERDE_SENA,
+                                alignItems: "center",
+                                justifyContent: "center",
+                            }}
+                        >
+                            <Text className="text-[24px] font-extrabold text-[#0B3D18]">
+                                {initials(nombre)}
+                            </Text>
+                        </View>
+                        <View className="flex-1 ml-4">
+                            <Text className="text-[22px] font-extrabold text-[#0B3D18]">
+                                {nombre}
+                            </Text>
+                            <Text className="text-sm text-gray-500 mt-1">{correo}</Text>
+                            <View className="self-start rounded-full bg-sena-soft px-3 py-1 mt-2">
+                                <Text className="text-xs font-bold text-[#0B3D18]">
+                                    {rol}
+                                </Text>
+                            </View>
+                        </View>
                     </View>
-                    <Text className="text-2xl font-extrabold text-white mt-4 text-center px-6">{user?.nombre}</Text>
-                    <Text className="text-green-100 mt-1">{user?.correo}</Text>
+
                     <Pressable
                         onPress={abrirEditor}
                         accessibilityRole="button"
-                        className="flex-row items-center mt-4 rounded-xl bg-white px-4 py-2.5 active:opacity-80"
+                        style={{ backgroundColor: VERDE_OSCURO }}
+                        className="mt-5 h-14 rounded-2xl flex-row items-center justify-center active:opacity-90"
                     >
-                        <Ionicons name="create-outline" size={18} color={COLORS.primary} />
-                        <Text className="text-sena font-bold ml-2">Editar perfil</Text>
+                        <Ionicons name="create-outline" size={18} color="#FFFFFF" />
+                        <Text className="text-base font-bold text-white ml-2">Editar perfil</Text>
                     </Pressable>
                 </View>
 
-                <View className="px-5 -mt-8 gap-4">
-                    <Card>
-                        <Text className="text-lg font-bold text-ink mb-4">Información personal</Text>
-                        <View className="gap-4">
-                            <InfoField icon="shield-checkmark-outline" label="Rol activo">
-                                <View className="mt-1">
-                                    <Badge label={user?.rolLabel} tone="success" />
-                                </View>
-                            </InfoField>
-                            {user?.documento ? <InfoField icon="card-outline" label="Documento" value={user.documento} /> : null}
-                            {user?.telefono ? <InfoField icon="call-outline" label="Teléfono" value={user.telefono} /> : null}
-                            {user?.programa ? <InfoField icon="school-outline" label="Programa" value={user.programa} /> : null}
-                            {user?.ficha ? <InfoField icon="people-outline" label="Ficha" value={user.ficha} /> : null}
-                            {user?.centro ? <InfoField icon="business-outline" label="Centro" value={user.centro} /> : null}
-                        </View>
-                    </Card>
-
-                    <Card>
-                        <Text className="text-lg font-bold text-ink mb-3">Mis roles</Text>
-                        {etiquetasRoles(user).map((rol) => (
-                            <View key={rol.rol} className="flex-row items-center justify-between py-2">
-                                <Text className="text-sm text-gray-700">{rol.etiqueta}</Text>
-                                <Badge
-                                    label={rol.estado === "pendiente" ? "Pendiente" : "Aprobado"}
-                                    tone={rol.estado === "pendiente" ? "warning" : "success"}
-                                />
+                <View className="mx-5 mt-6">
+                    <Text className="text-lg font-extrabold text-[#0B3D18] mb-3">
+                        Mis roles
+                    </Text>
+                    <View className="rounded-[24px] bg-white px-4 py-3" style={sombraSuave}>
+                        <View className="flex-row items-center">
+                            <Ionicons name="person-outline" size={20} color={VERDE_SENA} />
+                            <Text className="flex-1 ml-3 text-[15px] font-semibold text-gray-800">
+                                {rol}
+                            </Text>
+                            <View className="rounded-full bg-sena-soft px-3 py-1">
+                                <Text className="text-xs font-bold text-[#0B3D18]">
+                                    Aprobado
+                                </Text>
                             </View>
-                        ))}
-                        {rolesAprobados(user).length > 1 ? (
-                            <Button
-                                title="Cambiar de rol"
-                                icon="swap-horizontal-outline"
-                                variant="soft"
-                                className="mt-3"
-                                onPress={() => setCambiarRol(true)}
-                            />
-                        ) : null}
-                    </Card>
-
-                    <Card className="py-1">
-                        <Opcion icon="information-circle-outline" label="Acerca de StockMind" description="Versión y créditos" onPress={() => router.push("/acerca")} />
-                        <View className="h-px bg-gray-100" />
-                    </Card>
-
-                    <Button title="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={() => setConfirmar(true)} />
+                        </View>
+                    </View>
                 </View>
+
+                <View className="mx-5 mt-6">
+                    <Text className="text-lg font-extrabold text-[#0B3D18] mb-3">
+                        Cuenta y preferencias
+                    </Text>
+                    <View className="rounded-[24px] bg-white px-4" style={sombraSuave}>
+                        <FilaCuenta icon="lock-closed-outline" title="Seguridad" subtitle="Cambiar contraseña" />
+                        <FilaCuenta
+                            icon="notifications-outline"
+                            title="Notificaciones"
+                            subtitle="Gestionar avisos"
+                            onPress={irNotificaciones}
+                        />
+                        <FilaCuenta icon="moon-outline" title="Apariencia" subtitle="Tema claro" />
+                        <FilaCuenta
+                            icon="information-circle-outline"
+                            title="Acerca de StockMind"
+                            subtitle="Versión y créditos"
+                            onPress={() => router.push("/acerca")}
+                            last
+                        />
+                    </View>
+                </View>
+
+                <Pressable
+                    onPress={() => setConfirmar(true)}
+                    accessibilityRole="button"
+                    style={({ pressed }) => ({
+                        borderColor: ROJO,
+                        backgroundColor: pressed ? "#FFF1F1" : "#FFFFFF",
+                        ...sombraSuave,
+                        shadowColor: ROJO,
+                        shadowOpacity: pressed ? 0.18 : 0.1,
+                    })}
+                    className="mx-5 mt-6 rounded-2xl border-2 px-4 py-3.5 active:scale-[0.99]"
+                >
+                    <View className="flex-row items-center">
+                        <View
+                            className="w-11 h-11 rounded-2xl items-center justify-center"
+                            style={{ backgroundColor: "#FEE2E2" }}
+                        >
+                            <Ionicons name="log-out-outline" size={22} color={ROJO} />
+                        </View>
+                        <View className="flex-1 ml-3">
+                            <Text style={{ color: ROJO }} className="text-base font-extrabold">
+                                Cerrar sesión
+                            </Text>
+                            <Text className="text-xs text-gray-500 mt-0.5">
+                                Salir de tu cuenta StockMind
+                            </Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={20} color={ROJO} />
+                    </View>
+                </Pressable>
             </ScrollView>
 
-            <BottomSheet visible={confirmar} onClose={() => setConfirmar(false)} title="¿Cerrar sesión?" icon="log-out-outline">
-                <Text className="text-gray-600 leading-5 mb-5">Tendrás que ingresar de nuevo con tu correo y contraseña.</Text>
-                <Button title="Sí, cerrar sesión" variant="danger" loading={saliendo} onPress={salir} />
-                <Button title="Cancelar" variant="ghost" className="mt-2" onPress={() => setConfirmar(false)} />
-            </BottomSheet>
+            <ConfirmarCerrarSesion visible={confirmar} onClose={() => setConfirmar(false)} />
 
             <BottomSheet
                 visible={editando}
@@ -184,8 +290,6 @@ export default function ProfileScreen() {
                     keyboardType="phone-pad"
                 />
             </BottomSheet>
-
-            <RoleSwitcher visible={cambiarRol} onClose={() => setCambiarRol(false)} />
         </Screen>
     );
 }

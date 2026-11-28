@@ -70,6 +70,7 @@ function RootNavigator() {
             <Stack.Screen name="cuentaDante" />
             <Stack.Screen name="aprendiz" />
             <Stack.Screen name="acerca" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="manual" options={{ animation: "slide_from_right" }} />
         </Stack>
     );
 }

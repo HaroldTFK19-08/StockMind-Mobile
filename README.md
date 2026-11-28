@@ -10,7 +10,7 @@ npx expo start --clear
 ```
 
 Los servicios en `src/modules/*/*.service.js` consumen el backend Laravel en
-`EXPO_PUBLIC_API_URL` (por ejemplo `http://192.168.101.72:8000/v1`). El inicio de
+`EXPO_PUBLIC_API_URL` (por ejemplo `http://10.10.34.13:8000/v1`). El inicio de
 sesión usa `POST /v1/auth/login` y guarda el token de Sanctum para las demás
 peticiones. El registro sigue siendo local mientras se adapta al backend, así que
 las cuentas creadas desde la app no sirven para entrar con el servidor.

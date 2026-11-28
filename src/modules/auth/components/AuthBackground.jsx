@@ -5,9 +5,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 /** Fondo verde con círculos decorativos + tarjeta blanca, compartido por las pantallas de acceso. */
 export default function AuthBackground({ children, showBrand = true, animationStyle }) {
     return (
-        <SafeAreaView className="flex-1 bg-sena">
-            <View className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-sena-light opacity-40" />
-            <View className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-sena-dark opacity-30" />
+        <SafeAreaView className="flex-1 bg-[#1b7627]">
+        <View className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#153D2C] opacity-30" />
+<View className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#153D2C] opacity-40" />
             <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
                 <ScrollView
                     keyboardShouldPersistTaps="handled"
