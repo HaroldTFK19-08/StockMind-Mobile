@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual del Aprendiz · StockMind</title>
+  <link rel="stylesheet" href="css/manual.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <button id="menuBtn" class="menu-btn" type="button"
+            aria-label="Abrir menú de temas" aria-controls="drawer" aria-expanded="false">
+      <span class="menu-icon" aria-hidden="true">☰</span>
+    </button>
+    <div class="header-brand">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <div class="header-copy">
+        <h1>Manual</h1>
+        <p>StockMind · Guía de usuario</p>
+      </div>
+    </div>
+    <span class="version">v1.0.0</span>
+  </header>
+
+  <!-- OVERLAY + DRAWER -->
+  <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+  <aside id="drawer" class="drawer" aria-label="Menú de temas">
+    <div class="drawer-brand">
+      <div class="drawer-brand-mark" aria-hidden="true">S</div>
+      <div>
+        <strong>StockMind</strong>
+        <span>Centro de ayuda</span>
+      </div>
+      <button id="closeMenu" class="close-btn" type="button" aria-label="Cerrar menú">✕</button>
+    </div>
+    <div class="drawer-section-label">CONTENIDO DEL MANUAL</div>
+    <nav id="drawerNav" aria-label="Temas del manual"></nav>
+    <div class="drawer-bottom">
+      <span class="drawer-status-dot"></span>
+      <div>
+        <strong>Manual interactivo</strong>
+        <p>SENA · Regional Cauca · Popayán</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- BOTÓN VOLVER AL PORTAL -->
+  <button id="homeBtn" class="home-btn" type="button" aria-label="Volver al inicio de la app">
+    <span aria-hidden="true">⌂</span>
+    <span>Volver al portal</span>
+  </button>
+
+  <!-- CONTENIDO PRINCIPAL (aquí se pinta el manual) -->
+  <main id="manualMain"></main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-brand">StockMind</span>
+    <span>Manual interactivo · v1.0.0</span>
+  </footer>
+
+  <!-- DATOS DEL MANUAL (vacío, se rellena con fetch al manual-aprendiz.html) -->
+  <template id="manualData"></template>
+
+  <!-- SCRIPTS -->
+  <script src="js/components/manual-dot.js"></script>
+  <script src="js/manual.js"></script>
+</body>
+</html>

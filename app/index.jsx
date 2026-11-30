@@ -1,9 +1,11 @@
 import { Redirect } from "expo-router";
-import { useAuth } from "@/modules/auth";
+import { useAuth, usuarioPendiente, rolActivo, WelcomeScreen } from "@/modules/auth";
 import { homeOf } from "@/navigation/portals";
 
-/** Punto de entrada: decide a dónde ir según la sesión y el rol. */
+/** Punto de entrada: invitados ven la bienvenida; las sesiones siguen a su portal. */
 export default function Index() {
     const { user } = useAuth();
-    return <Redirect href={user ? homeOf(user.rol) : "/auth/inicio"} />;
+    if (!user) return <WelcomeScreen />;
+    if (usuarioPendiente(user)) return <Redirect href="/auth/pendiente" />;
+    return <Redirect href={homeOf(rolActivo(user))} />;
 }
