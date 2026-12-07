@@ -13,6 +13,7 @@ export {
     usuarioPendiente,
     rolActivo,
     tieneRol,
+    esAdministrador,
     roleLabel,
     etiquetasRoles,
 } from "./roles";

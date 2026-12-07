@@ -8,9 +8,17 @@
     "icon": "./assets/favicon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.stockmind.app",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "UIBackgroundModes": ["remote-notification"]
+      }
     },
     "android": {
+      "package": "com.stockmind.app",
+      "googleServicesFile": "./google-services.json",
+      "permissions": ["POST_NOTIFICATIONS"],
       "adaptiveIcon": {
         "backgroundColor": "#39A900",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -26,12 +34,26 @@
       "expo-splash-screen",
       "expo-secure-store",
       "expo-font",
+      "expo-dev-client",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
       [
         "expo-image-picker",
         {
           "photosPermission": "StockMind necesita acceso a tus fotos para adjuntarlas a los registros.",
           "cameraPermission": "StockMind necesita acceso a la cámara para tomar fotos y adjuntarlas a los registros.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          },
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
         }
       ]
     ],

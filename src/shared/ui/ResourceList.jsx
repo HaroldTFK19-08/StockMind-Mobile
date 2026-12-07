@@ -14,6 +14,7 @@ export default function ResourceList({
     keyExtractor = (item) => String(item.id),
     empty = {},
     ListHeaderComponent,
+    ListFooterComponent,
     filtered = false,
     contentPaddingTop = 16,
 }) {
@@ -35,6 +36,7 @@ export default function ResourceList({
             keyExtractor={keyExtractor}
             renderItem={renderItem}
             ListHeaderComponent={ListHeaderComponent}
+            ListFooterComponent={ListFooterComponent}
             ListEmptyComponent={listEmpty}
             ItemSeparatorComponent={() => <View className="h-3" />}
             showsVerticalScrollIndicator={false}

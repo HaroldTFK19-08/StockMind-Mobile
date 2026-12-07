@@ -1,6 +1,6 @@
-import api from "@/core/config/api/consumo";
 import { tokenStorage } from "@/core/storage/tokenStorage";
 import { cuentasStorage } from "@/core";
+import { notificacionesService } from "@/modules/notificaciones/notificacionesService";
 import { ESTADO_ROL, ROLES, normalizarUsuario } from "./roles";
 
 const TEST_PASSWORDS = {
@@ -66,13 +66,10 @@ const desdeBackend = (usuario = {}) => ({
 });
 
 export const authService = {
-    async login({ correo, contrasena }) {
+    async login({ correo, contrasena, codigo }) {
         const correoNormal = correo.trim().toLowerCase();
         try {
-            const { data } = await api.post("/auth/login", {
-                email: correoNormal,
-                password: contrasena,
-            });
+            const data = await notificacionesService.login({ correo: correoNormal, contrasena, codigo });
             if (!data?.token) throw new Error("El servidor no devolvió un token de sesión.");
             await tokenStorage.set(data.token);
             return { token: data.token, user: normalizarUsuario(desdeBackend(data.usuario)) };
@@ -114,5 +111,25 @@ export const authService = {
         const cuenta = await cuentasStorage.get(id);
         if (!cuenta) return usuarioActual;
         return sesionDe(cuenta, `${DEMO_TOKEN_PREFIX}-${cuenta.rol}`).user;
+    },
+
+    /** POST /auth/verificar-codigo (código de activación de 6 dígitos). */
+    verificarCodigo({ correo, codigo }) {
+        return notificacionesService.verificarCodigo({ email: correo, codigo });
+    },
+
+    /** POST /auth/logout. Se llama antes de borrar la sesión local. */
+    cerrarSesion() {
+        return notificacionesService.cerrarSesion();
+    },
+
+    /** GET /auth/me: perfil del usuario autenticado con sus roles. */
+    yo() {
+        return notificacionesService.yo();
+    },
+
+    /** POST /auth/register (el registro desde la app sigue siendo local). */
+    registrarBackend(values) {
+        return notificacionesService.registrar(values);
     },
 };

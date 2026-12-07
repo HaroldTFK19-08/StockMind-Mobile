@@ -3,9 +3,13 @@ import { useEffect, useState } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ToastProvider, BrandSplash } from "@/shared/ui";
+import { queryClient } from "@/core/queryClient";
+import { setRouterRef } from "@/core/navigation/routerRef";
 import { AuthProvider, useAuth, usuarioPendiente, rolActivo } from "@/modules/auth";
+import PushProvider from "@/modules/notificaciones/PushProvider";
 import { homeOf, portalDelSegmento, PORTALS } from "@/navigation/portals";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});

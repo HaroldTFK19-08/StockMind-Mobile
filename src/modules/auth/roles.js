@@ -102,6 +102,11 @@ export const rolActivo = (user) => {
 
 export const tieneRol = (user, rol) => rolesAprobados(user).some((r) => r.rol === rol);
 
+/** El backend llama "Administrador" al rol que internamente es `admin`. */
+export const esAdministrador = (user) =>
+    tieneRol(user, ROLES.ADMIN) ||
+    (user?.roles ?? []).some((entrada) => normalizeRole(entrada?.rol ?? entrada?.name ?? entrada) === ROLES.ADMIN);
+
 export const roleLabel = (rol) => ROLE_LABELS[rol] ?? "Usuario";
 
 export const etiquetasRoles = (user) =>
