@@ -24,6 +24,9 @@
       "expo-router",
       "expo-status-bar",
       "expo-splash-screen",
+      "expo-notifications",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
       "expo-secure-store",
       "expo-font",
       [

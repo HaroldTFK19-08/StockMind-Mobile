@@ -3,6 +3,7 @@ import { tokenStorage, userStorage } from "@/core";
 import { authService } from "./auth.service";
 import { usuariosService } from "@/modules/usuarios/usuarios.service";
 import { normalizarUsuario, ROLES, rolesAprobados, tieneRol } from "./roles";
+import { eliminarRegistroDispositivoPush } from "@/modules/notificaciones/pushNotifications";
 
 const AuthContext = createContext(null);
 const ROLES_VALIDOS = Object.values(ROLES);
@@ -108,7 +109,14 @@ export function AuthProvider({ children }) {
         [user, saveUser]
     );
 
-    const logout = clearSession;
+    const logout = useCallback(async () => {
+        try {
+            await eliminarRegistroDispositivoPush();
+        } catch (error) {
+            console.warn("[Push] No se pudo eliminar el dispositivo al cerrar sesión:", error.message);
+        }
+        await clearSession();
+    }, [clearSession]);
 
     const value = useMemo(
         () => ({

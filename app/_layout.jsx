@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ToastProvider, BrandSplash } from "@/shared/ui";
 import { AuthProvider, useAuth, usuarioPendiente, rolActivo } from "@/modules/auth";
 import { homeOf, portalDelSegmento, PORTALS } from "@/navigation/portals";
+import PushNotificationBootstrap from "@/modules/notificaciones/PushNotificationBootstrap";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -80,6 +81,7 @@ export default function RootLayout() {
         <SafeAreaProvider>
             <AuthProvider>
                 <ToastProvider>
+                    <PushNotificationBootstrap />
                     <StatusBar style="light" />
                     <RootNavigator />
                 </ToastProvider>

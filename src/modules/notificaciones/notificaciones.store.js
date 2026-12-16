@@ -27,7 +27,9 @@ export function useUnreadCount(enabled = true) {
         if (unread === null && loader) {
             Promise.resolve()
                 .then(() => loader())
-                .catch(() => {});
+                .catch((error) => {
+                    console.warn("[Notificaciones] No se pudo cargar el contador:", error.message);
+                });
         }
         return () => listeners.delete(setCount);
     }, [enabled]);

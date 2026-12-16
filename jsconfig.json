@@ -6,7 +6,12 @@
     "jsx": "react-jsx",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "checkJs": false
+    "checkJs": false,
+    "types": [],
+    "typeRoots": ["./node_modules/@types"]
+  },
+  "typeAcquisition": {
+    "enable": false
   },
   "include": ["app/**/*", "src/**/*"],
   "exclude": ["node_modules", ".expo", "dist"]
