@@ -82,12 +82,16 @@ function RootNavigator() {
 export default function RootLayout() {
     return (
         <SafeAreaProvider>
-            <AuthProvider>
-                <ToastProvider>
-                    <StatusBar style="light" />
-                    <RootNavigator />
-                </ToastProvider>
-            </AuthProvider>
+            <QueryClientProvider client={queryClient}>
+                <AuthProvider>
+                    <PushProvider>
+                        <ToastProvider>
+                            <StatusBar style="light" />
+                            <RootNavigator />
+                        </ToastProvider>
+                    </PushProvider>
+                </AuthProvider>
+            </QueryClientProvider>
         </SafeAreaProvider>
     );
 }

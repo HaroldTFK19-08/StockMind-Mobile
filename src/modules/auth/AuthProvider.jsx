@@ -27,7 +27,6 @@ export function AuthProvider({ children }) {
         setUser(null);
     }, []);
 
-    // Un 401 del apiClient limpia la sesión desde fuera del contexto.
     useEffect(() => onSessionCleared(() => setUser(null)), []);
 
     const saveUser = useCallback(async (nextUser) => {
@@ -72,14 +71,12 @@ export function AuthProvider({ children }) {
         async (credentials) => {
             const session = await authService.login(credentials);
             await startSession(session);
-            // El registro push no debe impedir entrar a la app.
             activarPushTrasLogin().catch(() => {});
             return session.user;
         },
         [startSession]
     );
 
-    /** Valida el código de activación y, si devuelve sesión, la inicia. */
     const verificarCodigo = useCallback(
         async ({ correo, codigo }) => {
             const respuesta = await authService.verificarCodigo({ correo, codigo });
@@ -130,10 +127,6 @@ export function AuthProvider({ children }) {
         [user, saveUser]
     );
 
-    /**
-     * Desvincula el dispositivo push ANTES de borrar la sesión. Si falla, se
-     * cierra igual y se reporta al usuario.
-     */
     const logout = useCallback(async () => {
         let falloPush = null;
         try {
@@ -141,15 +134,12 @@ export function AuthProvider({ children }) {
         } catch (error) {
             falloPush = error;
         }
-
         try {
             await authService.cerrarSesion();
         } catch {
             // La sesión local se cierra de todas formas.
         }
-
         await clearSession();
-
         if (falloPush) {
             toast.show("Sesión cerrada, pero no se pudo desvincular el dispositivo push.", "error");
         }

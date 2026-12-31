@@ -1,4 +1,4 @@
-export { notificacionesService } from "./notificaciones.service";
+export { notificacionesService } from "./notificacionesService";
 export { useUnreadCount } from "./notificaciones.store";
 export { default as NotificacionesScreen } from "./screens/NotificacionesScreen";
 export { default as ConfiguracionPushScreen } from "./screens/ConfiguracionPushScreen";

@@ -5,7 +5,6 @@ import { IconButton, Avatar } from "@/shared/ui";
 import { LOGO_BLANCO } from "@/shared/theme";
 import { useAuth } from "@/modules/auth/AuthProvider";
 import { useUnreadCount } from "@/modules/notificaciones/notificaciones.store";
-import "@/modules/notificaciones/notificaciones.service"; // registra el cargador del contador
 import { homeDeUsuario, portalDeUsuario, profileDeUsuario } from "./portals";
 import SideMenu from "./SideMenu";
 
